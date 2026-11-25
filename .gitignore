@@ -1,0 +1,17 @@
+
+*.class
+*.jar
+*.war
+*.ear
+
+target/
+build/
+.gradle/
+
+
+.idea/
+*.iml
+.settings/
+.project
+.classpath
+.vscode/
