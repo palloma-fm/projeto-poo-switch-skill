@@ -2,16 +2,19 @@ package switchskillbackend.service;
 
 import java.util.ArrayList;
 import java.util.List;
-
+import switchskillbackend.exception.MensagemInvalidaException;
 import switchskillbackend.model.Mensagem;
 import switchskillbackend.repository.MensagemRepository;
-import switchskillbackend.exception.MensagemInvalidaException;
 
 public class MensagemService {
 
     private MensagemRepository mensagemRepository;
 
     public MensagemService(MensagemRepository mensagemRepository) {
+        if (mensagemRepository == null) {
+            throw new IllegalArgumentException("Repositório inválido!");
+        }
+
         this.mensagemRepository = mensagemRepository;
     }
 
@@ -40,10 +43,8 @@ public class MensagemService {
     }
 
     public List<Mensagem> listarNaoLidasPorUsuario(int idUsuario) {
-        List<Mensagem> resultado = new ArrayList<>();
-
         if (idUsuario <= 0) {
-            return resultado;
+            return new ArrayList<>();
         }
 
         return mensagemRepository.listarNaoLidasPorUsuario(idUsuario);

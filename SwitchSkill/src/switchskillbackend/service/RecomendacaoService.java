@@ -2,16 +2,19 @@ package switchskillbackend.service;
 
 import java.util.ArrayList;
 import java.util.List;
-
+import switchskillbackend.model.Habilidade;
 import switchskillbackend.model.Usuario;
 import switchskillbackend.repository.UsuarioRepository;
-import switchskillbackend.model.Habilidade;
 
 public class RecomendacaoService {
 
     private UsuarioRepository usuarioRepository;
 
     public RecomendacaoService(UsuarioRepository usuarioRepository) {
+        if (usuarioRepository == null) {
+            throw new IllegalArgumentException("Repositório inválido!");
+        }
+
         this.usuarioRepository = usuarioRepository;
     }
 
@@ -56,18 +59,22 @@ public class RecomendacaoService {
 
     public List<Usuario> pesquisarUsuariosPorHabilidade(Habilidade habilidade) {
         List<Usuario> encontrados = new ArrayList<>();
-        if (habilidade == null){
+
+        if (habilidade == null) {
             return encontrados;
         }
 
         List<Usuario> usuarios = usuarioRepository.listarTodos();
-        for (Usuario usuario: usuarios){
-            for (Habilidade oferecida: usuario.getHabilidadesOferecidas()){
-                if (oferecida.equals(habilidade)){
+
+        for (Usuario usuario : usuarios) {
+            for (Habilidade oferecida : usuario.getHabilidadesOferecidas()) {
+                if (oferecida.equals(habilidade)) {
                     encontrados.add(usuario);
+                    break;
                 }
             }
         }
+
         return encontrados;
     }
 

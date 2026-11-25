@@ -7,27 +7,20 @@ public class Troca {
     private SolicitacaoTroca solicitacao;
     private String status;
 
-    public Troca(int id, SolicitacaoTroca solicitacao, String status) throws TrocaInvalidaException{
-        if (solicitacao == null){
+    public Troca(int id, SolicitacaoTroca solicitacao) throws TrocaInvalidaException {
+        if (solicitacao == null) {
             throw new TrocaInvalidaException("Solicitação Inexistente!");
-        }else if (!solicitacao.getStatus().equalsIgnoreCase("ACEITA")){
+        } else if (!solicitacao.getStatus().equalsIgnoreCase("ACEITA")) {
             throw new TrocaInvalidaException("Solicitação ainda não foi aceita");
         }
 
-        if (id <= 0){
+        if (id <= 0) {
             throw new TrocaInvalidaException("ID inválido!");
         }
 
-        if (status == null || status.isBlank()){
-            throw new TrocaInvalidaException("Status inválido!");
-        }else if (!(status.equalsIgnoreCase("EM_ANDAMENTO")|| status.equalsIgnoreCase("CONCLUIDA") || status.equalsIgnoreCase("CANCELADA"))){
-            throw new TrocaInvalidaException("Status inválido!");
-        }
-
-
         this.id = id;
         this.solicitacao = solicitacao;
-        this.status = status.toUpperCase().trim();
+        this.status = "EM_ANDAMENTO";
     }
 
     public int getId() {
@@ -47,15 +40,20 @@ public class Troca {
             throw new TrocaInvalidaException("Status inválido!");
         }
 
-        if (!(status.equalsIgnoreCase("EM_ANDAMENTO") || status.equalsIgnoreCase("CONCLUIDA") || status.equalsIgnoreCase("CANCELADA"))) {
+        status = status.trim().toUpperCase();
+
+        if (!(status.equals("EM_ANDAMENTO") || status.equals("CONCLUIDA") || status.equals("CANCELADA"))) {
             throw new TrocaInvalidaException("Status inválido!");
         }
 
-        if (this.status.equalsIgnoreCase("CONCLUIDA")
-                || this.status.equalsIgnoreCase("CANCELADA")) {
+        if (!this.status.equalsIgnoreCase("EM_ANDAMENTO")) {
             throw new TrocaInvalidaException("Alteração proibida!");
         }
 
-        this.status = status.toUpperCase().trim();
+        if (status.equals("EM_ANDAMENTO")) {
+            throw new TrocaInvalidaException("A troca já está em andamento!");
+        }
+
+        this.status = status;
     }
 }

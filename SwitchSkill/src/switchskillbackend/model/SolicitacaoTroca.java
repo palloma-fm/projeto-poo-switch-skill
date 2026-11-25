@@ -42,6 +42,14 @@ public class SolicitacaoTroca {
         if(!destinatario.getHabilidadesOferecidas().contains(habilidadeDesejada)){
             throw new SolicitacaoInvalidaException("Destinatário não possui habilidade desejada!");
         }
+
+        if (!solicitante.getHabilidadesDesejadas().contains(habilidadeDesejada)) {
+            throw new SolicitacaoInvalidaException("Solicitante não deseja essa habilidade!");
+        }
+
+        if (!destinatario.getHabilidadesDesejadas().contains(habilidadeOferecida)) {
+            throw new SolicitacaoInvalidaException("Destinatário não deseja essa habilidade!");
+        }
         
         this.id = id;
         this.solicitante = solicitante;

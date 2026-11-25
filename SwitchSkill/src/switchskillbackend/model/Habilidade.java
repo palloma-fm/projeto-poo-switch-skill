@@ -27,9 +27,9 @@ public class Habilidade {
         }
 
         this.id = id;
-        this.nome = nome;
-        this.categoria = categoria;
-        this.nivel = nivel;
+        this.nome = nome.trim();
+        this.categoria = categoria.trim();
+        this.nivel = nivel.trim();
     }
 
     public int getId() {
@@ -44,7 +44,7 @@ public class Habilidade {
         if(nome == null || nome.isBlank()){
             throw new HabilidadeInvalidaException("Nome inválido!");
         }
-        this.nome = nome;
+        this.nome = nome.trim();
     }
 
     public String getCategoria() {
@@ -55,7 +55,7 @@ public class Habilidade {
         if(categoria == null || categoria.isBlank()){
             throw new HabilidadeInvalidaException("Categoria inválida!");
         }
-        this.categoria = categoria;
+        this.categoria = categoria.trim();
     }
 
     public String getNivel() {
@@ -66,7 +66,7 @@ public class Habilidade {
         if(nivel == null  || nivel.isBlank()){
             throw new HabilidadeInvalidaException("Nível inválido!");
         }
-        this.nivel = nivel;
+        this.nivel = nivel.trim();
     }
 
     @Override
@@ -94,5 +94,4 @@ public class Habilidade {
     public int hashCode() { // retorna um número inteiro que representa o código hash do objeto
         return Integer.hashCode(id); // gera esse código a partir do id
     }
-
 }

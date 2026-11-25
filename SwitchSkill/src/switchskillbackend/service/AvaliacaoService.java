@@ -2,16 +2,19 @@ package switchskillbackend.service;
 
 import java.util.ArrayList;
 import java.util.List;
-
+import switchskillbackend.exception.AvaliacaoInvalidaException;
 import switchskillbackend.model.Avaliacao;
 import switchskillbackend.repository.AvaliacaoRepository;
-import switchskillbackend.exception.AvaliacaoInvalidaException;
 
 public class AvaliacaoService {
 
     private AvaliacaoRepository avaliacaoRepository;
 
     public AvaliacaoService(AvaliacaoRepository avaliacaoRepository) {
+        if (avaliacaoRepository == null) {
+            throw new IllegalArgumentException("Repositório inválido!");
+        }
+
         this.avaliacaoRepository = avaliacaoRepository;
     }
 

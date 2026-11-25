@@ -13,6 +13,21 @@ public class MensagemRepository {
             return false;
         }
 
+        if (mensagem.getRemetente() == null || mensagem.getDestinatario() == null
+                || mensagem.getConteudo() == null || mensagem.getConteudo().isBlank()) {
+            return false;
+        }
+
+        if (mensagem.getRemetente().getId() == mensagem.getDestinatario().getId()) {
+            return false;
+        }
+
+        for (Mensagem m : mensagens) {
+            if (m.getId() == mensagem.getId()) {
+                return false;
+            }
+        }
+
         mensagens.add(mensagem);
         return true;
     }

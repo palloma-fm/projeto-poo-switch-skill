@@ -2,7 +2,6 @@ package switchskillbackend.repository;
 
 import java.util.ArrayList;
 import java.util.List;
-
 import switchskillbackend.model.Habilidade;
 
 public class HabilidadeRepository {
@@ -11,6 +10,12 @@ public class HabilidadeRepository {
     public boolean salvar(Habilidade habilidade){
         if (habilidade == null || buscarPorId(habilidade.getId()) != null){
             return false;
+        }
+
+        for (Habilidade h : habilidades){
+            if (h.getNome().equalsIgnoreCase(habilidade.getNome()) && h.getCategoria().equalsIgnoreCase(habilidade.getCategoria())){
+                return false;
+            }
         }
 
         habilidades.add(habilidade);
@@ -56,6 +61,11 @@ public class HabilidadeRepository {
             return false;
         }
 
+        for (Habilidade h : habilidades){
+            if (h.getId() != habilidade.getId() && h.getNome().equalsIgnoreCase(habilidade.getNome()) && h.getCategoria().equalsIgnoreCase(habilidade.getCategoria())){
+                return false;
+            }
+        }
         for (int i = 0; i < habilidades.size(); i++){
             if (habilidades.get(i).getId() == habilidade.getId()){
                 habilidades.set(i, habilidade);

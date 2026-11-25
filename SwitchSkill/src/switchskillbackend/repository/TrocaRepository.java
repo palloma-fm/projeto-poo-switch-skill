@@ -1,10 +1,10 @@
 package switchskillbackend.repository;
 
 import java.util.ArrayList;
+import java.util.Iterator;
 import java.util.List;
-
-import switchskillbackend.model.Troca;
 import switchskillbackend.model.SolicitacaoTroca;
+import switchskillbackend.model.Troca;
 
 public class TrocaRepository {
     private List<Troca> trocas = new ArrayList<>();
@@ -43,6 +43,12 @@ public class TrocaRepository {
             return false;
         }
 
+        for (SolicitacaoTroca s : solicitacoes){
+            if (s.getSolicitante().getId() == solicitacao.getSolicitante().getId() && s.getDestinatario().getId() == solicitacao.getDestinatario().getId() && s.getHabilidadeOferecida().equals(solicitacao.getHabilidadeOferecida()) && s.getHabilidadeDesejada().equals(solicitacao.getHabilidadeDesejada()) && !s.getStatus().equalsIgnoreCase("RECUSADA")){
+                return false;
+            }
+        }
+
         solicitacoes.add(solicitacao);
         return true;
     }
@@ -50,6 +56,12 @@ public class TrocaRepository {
     public boolean salvarTroca(Troca troca){
         if (troca == null || buscarTrocaPorId(troca.getId()) != null){
             return false;
+        }
+
+        for (Troca t : trocas){
+            if (t.getSolicitacao().getId() == troca.getSolicitacao().getId()){
+                return false;
+            }
         }
 
         trocas.add(troca);
@@ -71,9 +83,13 @@ public class TrocaRepository {
             return false;
         }
 
-        for(SolicitacaoTroca solicitacao: solicitacoes){
+        Iterator<SolicitacaoTroca> iterator = solicitacoes.iterator();
+
+        while(iterator.hasNext()){
+            SolicitacaoTroca solicitacao = iterator.next();
+
             if(solicitacao.getId() == id){
-                solicitacoes.remove(solicitacao);
+                iterator.remove();
                 return true;
             }
         }
@@ -86,9 +102,13 @@ public class TrocaRepository {
             return false;
         }
 
-        for(Troca troca: trocas){
+        Iterator<Troca> iterator = trocas.iterator();
+
+        while(iterator.hasNext()){
+            Troca troca = iterator.next();
+
             if(troca.getId() == id){
-                trocas.remove(troca);
+                iterator.remove();
                 return true;
             }
         }
@@ -96,31 +116,47 @@ public class TrocaRepository {
         return false;
     }
 
-    public boolean atualizarSolicitacao(SolicitacaoTroca solicitacao) {
+    public boolean atualizarSolicitacao(SolicitacaoTroca solicitacao){
         if (solicitacao == null){
             return false;
         }
 
         for (int i = 0; i < solicitacoes.size(); i++){
-            if (solicitacoes.get(i).getId() == solicitacao.getId()){
+            SolicitacaoTroca solicitacaoExistente = solicitacoes.get(i);
+
+            if (solicitacaoExistente.getId() == solicitacao.getId()){
+
+                if (solicitacaoExistente.getSolicitante().getId() != solicitacao.getSolicitante().getId() || solicitacaoExistente.getDestinatario().getId() != solicitacao.getDestinatario().getId()){
+                    return false;
+                }
+
                 solicitacoes.set(i, solicitacao);
                 return true;
             }
         }
+
         return false;
     }
 
-    public boolean atualizarTroca(Troca troca) {
+    public boolean atualizarTroca(Troca troca){
         if (troca == null){
             return false;
         }
 
         for (int i = 0; i < trocas.size(); i++){
-            if (trocas.get(i).getId() == troca.getId()){
+            Troca trocaExistente = trocas.get(i);
+
+            if (trocaExistente.getId() == troca.getId()){
+
+                if (trocaExistente.getSolicitacao().getId() != troca.getSolicitacao().getId()){
+                    return false;
+                }
+
                 trocas.set(i, troca);
                 return true;
             }
         }
+
         return false;
     }
 

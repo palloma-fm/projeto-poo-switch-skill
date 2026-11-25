@@ -1,19 +1,22 @@
 package switchskillbackend.service;
 
 import java.util.List;
-
+import switchskillbackend.exception.HabilidadeInvalidaException;
 import switchskillbackend.model.Habilidade;
 import switchskillbackend.repository.HabilidadeRepository;
-import switchskillbackend.exception.HabilidadeInvalidaException;
 
 public class HabilidadeService {
 
     private HabilidadeRepository habilidadeRepository;
 
-    public HabilidadeService(HabilidadeRepository habilidadeRepository){
+    public HabilidadeService(HabilidadeRepository habilidadeRepository) {
+        if (habilidadeRepository == null) {
+            throw new IllegalArgumentException("Repositório inválido!");
+        }
+
         this.habilidadeRepository = habilidadeRepository;
     }
-
+    
     public void cadastrarHabilidade(Habilidade habilidade) throws HabilidadeInvalidaException{
         if (habilidade == null){
             throw new HabilidadeInvalidaException("Habilidade inválida!");
@@ -50,5 +53,4 @@ public class HabilidadeService {
     public List<Habilidade> listarHabilidades(){
         return habilidadeRepository.listarTodos();
     }
-
 }

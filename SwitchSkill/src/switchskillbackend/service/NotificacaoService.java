@@ -2,16 +2,19 @@ package switchskillbackend.service;
 
 import java.util.ArrayList;
 import java.util.List;
-
+import switchskillbackend.exception.NotificacaoInvalidaException;
 import switchskillbackend.model.Notificacao;
 import switchskillbackend.repository.NotificacaoRepository;
-import switchskillbackend.exception.NotificacaoInvalidaException;
 
 public class NotificacaoService {
 
     private NotificacaoRepository notificacaoRepository;
 
     public NotificacaoService(NotificacaoRepository notificacaoRepository) {
+        if (notificacaoRepository == null) {
+            throw new IllegalArgumentException("Repositório inválido!");
+        }
+
         this.notificacaoRepository = notificacaoRepository;
     }
 
@@ -26,13 +29,11 @@ public class NotificacaoService {
     }
 
     public List<Notificacao> listarPorUsuario(int idUsuario) {
-        List<Notificacao> notificacoes = new ArrayList<>();
-        if (idUsuario <= 0){
-            return notificacoes;
+        if (idUsuario <= 0) {
+            return new ArrayList<>();
         }
 
-        notificacoes = notificacaoRepository.listarPorUsuario(idUsuario);
-        return notificacoes;
+        return notificacaoRepository.listarPorUsuario(idUsuario);
     }
 
     public List<Notificacao> listarTodas() {

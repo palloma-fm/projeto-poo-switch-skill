@@ -2,18 +2,20 @@ package switchskillbackend.service;
 
 import java.util.ArrayList;
 import java.util.List;
-
-import switchskillbackend.model.Troca;
-import switchskillbackend.model.SolicitacaoTroca;
-import switchskillbackend.repository.TrocaRepository;
-
 import switchskillbackend.exception.SolicitacaoInvalidaException;
 import switchskillbackend.exception.TrocaInvalidaException;
+import switchskillbackend.model.SolicitacaoTroca;
+import switchskillbackend.model.Troca;
+import switchskillbackend.repository.TrocaRepository;
 
 public class TrocaService {
     private TrocaRepository trocaRepository;
     
     public TrocaService(TrocaRepository trocaRepository) {
+        if (trocaRepository == null) {
+            throw new IllegalArgumentException("Repositório inválido!");
+        }
+
         this.trocaRepository = trocaRepository;
     }
 
@@ -27,8 +29,8 @@ public class TrocaService {
         }
     }
 
-    public void responderSolicitacao(int id, String resposta) throws SolicitacaoInvalidaException {
-        if (id <= 0 || resposta == null || resposta.isBlank()){
+    public void responderSolicitacao(int id, int idUsuario, String resposta) throws SolicitacaoInvalidaException {
+        if (id <= 0 || idUsuario <= 0 || resposta == null || resposta.isBlank()){
             throw new SolicitacaoInvalidaException("ID inválido ou resposta vazia!");
         }
 
@@ -38,12 +40,26 @@ public class TrocaService {
             throw new SolicitacaoInvalidaException("Solicitação inexistente!");
         }
 
+        if (solicitacao.getDestinatario().getId() != idUsuario) {
+            throw new SolicitacaoInvalidaException("Você não pode responder a essa solicitação!");
+        }
+
         solicitacao.responderSolicitacao(resposta);
+
+        if (!trocaRepository.atualizarSolicitacao(solicitacao)) {
+            throw new SolicitacaoInvalidaException("Não foi possível atualizar a solicitação!");
+        }
     }
 
     public Troca criarTroca(int idTroca, int idSolicitacao) throws TrocaInvalidaException{
         if (idTroca <= 0 || idSolicitacao <= 0){
             throw new TrocaInvalidaException("ID(S) inválido(s)!");
+        }
+
+        for (Troca t : trocaRepository.listarTrocas()) {
+            if (t.getSolicitacao().getId() == idSolicitacao) {
+                throw new TrocaInvalidaException("Essa solicitação já possui uma troca!");
+            }
         }
 
         SolicitacaoTroca solicitacao = trocaRepository.buscarSolicitacaoPorId(idSolicitacao);
@@ -52,7 +68,7 @@ public class TrocaService {
             throw new TrocaInvalidaException("Solicitação inexistente!");
         }
 
-        Troca troca = new Troca(idTroca, solicitacao, "EM_ANDAMENTO");
+        Troca troca = new Troca(idTroca, solicitacao);
 
         if(!trocaRepository.salvarTroca(troca)){
             throw new TrocaInvalidaException("Não foi possível criar a troca!");
@@ -61,23 +77,20 @@ public class TrocaService {
         return troca;
     }
 
-    public void atualizarStatusTroca(int id, String novoStatus) throws TrocaInvalidaException{
-        if(id <= 0){
-            throw new TrocaInvalidaException("ID inválido!");
-        }
+    public void atualizarStatusTroca(int id, String novoStatus) throws TrocaInvalidaException {
 
-        if (novoStatus == null || novoStatus.isBlank()){
-            throw new TrocaInvalidaException("Status vazio!");
+        if (id <= 0) {
+            throw new TrocaInvalidaException("ID inválido!");
         }
 
         Troca troca = trocaRepository.buscarTrocaPorId(id);
 
-        if (troca == null){
+        if (troca == null) {
             throw new TrocaInvalidaException("Troca inexistente!");
         }
 
         troca.setStatus(novoStatus);
-        
+
         if (!trocaRepository.atualizarTroca(troca)) {
             throw new TrocaInvalidaException("Não foi possível atualizar a troca!");
         }
@@ -98,4 +111,3 @@ public class TrocaService {
         return historico;
     }
 }
-

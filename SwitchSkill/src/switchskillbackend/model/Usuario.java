@@ -13,10 +13,14 @@ public class Usuario {
     private List<Habilidade> habilidadesOferecidas = new ArrayList<>();
     private List<Habilidade> habilidadesDesejadas = new ArrayList<>();
 
-    private static int proximoId = 1001;
-
     public int getId() {
         return id;
+    }
+
+    public void definirId(int id) {
+        if (id > 0 && this.id <= 0) {
+            this.id = id;
+        }
     }
 
     public String getNome() {
@@ -27,7 +31,7 @@ public class Usuario {
         if (nome == null || nome.isBlank()){
             throw new UsuarioInvalidoException("Nome Inválido!");
         }
-        this.nome = nome;
+        this.nome = nome.trim();
     }
 
     public String getEmail() {
@@ -39,7 +43,11 @@ public class Usuario {
             throw new UsuarioInvalidoException("Email inválido!");
         }
 
-        this.email = email;
+        this.email = email.trim();
+    }
+
+    public String getSenha(){
+        return senha;
     }
 
     public boolean verificarSenha(String senha) {
@@ -64,23 +72,42 @@ public class Usuario {
 
     public Usuario(String nome, String email, String senha, String descricao) throws UsuarioInvalidoException {
 
-        if(nome == null || nome.isBlank()){
+        validarDados(nome, email, senha);
+      
+        this.nome = nome.trim();
+        this.email = email.trim();
+        this.senha = senha;
+        this.descricao = descricao;
+    }
+
+    public Usuario(int id, String nome, String email, String senha, String descricao) throws UsuarioInvalidoException {
+
+        validarDados(nome, email, senha);
+
+        if (id <= 0) {
+            throw new UsuarioInvalidoException("ID inválido!");
+        }
+
+        this.id = id;
+        this.nome = nome.trim();
+        this.email = email.trim();
+        this.senha = senha;
+        this.descricao = descricao;
+    }
+
+    private void validarDados(String nome, String email, String senha) throws UsuarioInvalidoException {
+
+        if (nome == null || nome.isBlank()) {
             throw new UsuarioInvalidoException("Nome inválido!");
         }
 
-        if (email == null || email.isBlank() || !email.contains("@")){
+        if (email == null || email.isBlank() || !email.contains("@")) {
             throw new UsuarioInvalidoException("Email inválido!");
         }
 
-        if (senha == null || senha.isBlank()){
+        if (senha == null || senha.isBlank()) {
             throw new UsuarioInvalidoException("Senha inválida!");
         }
-       
-        this.id = proximoId++;
-        this.nome = nome;
-        this.email = email;
-        this.senha = senha;
-        this.descricao = descricao;
     }
 
     public void adicionarHabilidadeOferecida(Habilidade habilidade) {
@@ -112,5 +139,4 @@ public class Usuario {
         System.out.println("Habilidades Oferecidas: " + habilidadesOferecidas);
         System.out.println("Habilidades Desejadas: " + habilidadesDesejadas);
     }
-
 }

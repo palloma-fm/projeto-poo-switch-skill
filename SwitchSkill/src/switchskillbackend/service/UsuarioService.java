@@ -1,17 +1,19 @@
 package switchskillbackend.service;
 
 import java.util.List;
-import java.util.ArrayList;
-
-import switchskillbackend.repository.UsuarioRepository;
 import switchskillbackend.exception.UsuarioInvalidoException;
 import switchskillbackend.model.Usuario;
+import switchskillbackend.repository.UsuarioRepository;
 
 public class UsuarioService {
 
     private UsuarioRepository usuarioRepository;
 
-    public UsuarioService(UsuarioRepository usuarioRepository){
+    public UsuarioService(UsuarioRepository usuarioRepository) {
+        if (usuarioRepository == null) {
+            throw new IllegalArgumentException("Repositório inválido!");
+        }
+
         this.usuarioRepository = usuarioRepository;
     }
 
@@ -19,6 +21,11 @@ public class UsuarioService {
         if (usuario == null){
             throw new UsuarioInvalidoException("Usuário inválido!");
         }
+
+        if (usuario.getEmail() == null || usuario.getEmail().isBlank()) {
+            throw new UsuarioInvalidoException("E-mail inválido!");
+        }
+
 
         if (usuarioRepository.buscarPorEmail(usuario.getEmail()) != null){
             throw new UsuarioInvalidoException("E-mail já cadastrado!");
@@ -53,6 +60,17 @@ public class UsuarioService {
         if(usuario == null){
             throw new UsuarioInvalidoException("Usuário inválido!");
         }
+
+        if (usuario.getEmail() == null || usuario.getEmail().isBlank()) {
+            throw new UsuarioInvalidoException("E-mail inválido!");
+        }
+
+        Usuario usuarioExistente = usuarioRepository.buscarPorEmail(usuario.getEmail());
+
+        if (usuarioExistente != null && usuarioExistente.getId() != usuario.getId()) {
+            throw new UsuarioInvalidoException("E-mail já cadastrado!");
+        }
+
         if(!usuarioRepository.atualizar(usuario)){
             throw new UsuarioInvalidoException("Usuário não cadastrado!");
         }
@@ -84,5 +102,4 @@ public class UsuarioService {
     public List<Usuario> listarUsuarios() {
         return usuarioRepository.listarTodos();
     }
-
 }

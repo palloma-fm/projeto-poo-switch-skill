@@ -9,8 +9,18 @@ public class NotificacaoRepository {
     private List<Notificacao> notificacoes = new ArrayList<>();
 
     public boolean salvar(Notificacao notificacao) {
-        if (notificacao == null) {
+        if (notificacao == null || notificacao.getDestinatario() == null) {
             return false;
+        }
+
+        if (notificacao.getDestinatario().getId() <= 0) {
+            return false;
+        }
+
+        for (Notificacao n : notificacoes) {
+            if (n.getId() == notificacao.getId()) {
+                return false;
+            }
         }
 
         notificacoes.add(notificacao);

@@ -33,6 +33,7 @@ public class UsuarioRepository {
         if (email == null || email.isBlank()){
             return null;
         }
+        email = email.trim();
 
         for(Usuario usuario: usuarios){
             if(usuario.getEmail().equalsIgnoreCase(email)){
@@ -68,7 +69,13 @@ public class UsuarioRepository {
             return false;
         }
 
-        for (int i = 0; i < usuarios.size(); i++){
+        Usuario usuarioExistente = buscarPorEmail(usuario.getEmail());
+
+        if(usuarioExistente != null && usuarioExistente.getId() != usuario.getId()){
+            return false;
+        }
+
+        for(int i = 0; i < usuarios.size(); i++){
             if(usuarios.get(i).getId() == usuario.getId()){
                 usuarios.set(i, usuario);
                 return true;
