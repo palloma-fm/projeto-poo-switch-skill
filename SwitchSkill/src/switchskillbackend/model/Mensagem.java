@@ -33,8 +33,22 @@ public class Mensagem {
         this.lida = false;
     }
 
+    // Construtor usado pelo repositório ao carregar registros do banco de dados
+    public Mensagem(int id, Usuario remetente, Usuario destinatario, String conteudo,
+                    LocalDateTime dataEnvio, boolean lida) throws MensagemInvalidaException {
+        this(id, remetente, destinatario, conteudo);
+        this.dataEnvio = (dataEnvio != null) ? dataEnvio : LocalDateTime.now();
+        this.lida = lida;
+    }
+
     public int getId() {
         return id;
+    }
+
+    public void definirId(int id) {
+        if (id > 0 && this.id <= 0) {
+            this.id = id;
+        }
     }
 
     public Usuario getRemetente() {

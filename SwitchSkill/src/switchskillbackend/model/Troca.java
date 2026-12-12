@@ -23,8 +23,24 @@ public class Troca {
         this.status = "EM_ANDAMENTO";
     }
 
+    // Construtor usado pelo repositório ao carregar registros do banco de dados
+    public Troca(int id, SolicitacaoTroca solicitacao, String status) throws TrocaInvalidaException {
+        if (id <= 0 || solicitacao == null || status == null || status.isBlank()) {
+            throw new TrocaInvalidaException("Dados inválidos ao carregar troca!");
+        }
+        this.id = id;
+        this.solicitacao = solicitacao;
+        this.status = status.trim().toUpperCase();
+    }
+
     public int getId() {
         return id;
+    }
+
+    public void definirId(int id) {
+        if (id > 0 && this.id <= 0) {
+            this.id = id;
+        }
     }
 
     public SolicitacaoTroca getSolicitacao() {
@@ -56,4 +72,4 @@ public class Troca {
 
         this.status = status;
     }
-}
+} 

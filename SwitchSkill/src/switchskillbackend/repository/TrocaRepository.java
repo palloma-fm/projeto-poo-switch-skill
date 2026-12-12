@@ -1,175 +1,293 @@
 package switchskillbackend.repository;
 
+import java.sql.Connection;
+import java.sql.PreparedStatement;
+import java.sql.ResultSet;
+import java.sql.SQLException;
+import java.sql.Statement;
 import java.util.ArrayList;
-import java.util.Iterator;
 import java.util.List;
+import switchskillbackend.Conexao;
+import switchskillbackend.exception.SolicitacaoInvalidaException;
+import switchskillbackend.exception.TrocaInvalidaException;
+import switchskillbackend.model.Habilidade;
 import switchskillbackend.model.SolicitacaoTroca;
 import switchskillbackend.model.Troca;
+import switchskillbackend.model.Usuario;
 
 public class TrocaRepository {
-    private List<Troca> trocas = new ArrayList<>();
-    private List<SolicitacaoTroca> solicitacoes = new ArrayList<>();
 
-    public SolicitacaoTroca buscarSolicitacaoPorId(int id){
-        if (id <= 0){
-            return null;
-        }
+    private final UsuarioRepository usuarioRepository = new UsuarioRepository();
+    private final HabilidadeRepository habilidadeRepository = new HabilidadeRepository();
 
-        for (SolicitacaoTroca solicitacao: solicitacoes){
-            if(solicitacao.getId() == id){
-                return solicitacao;
-            }
-        }
-
-        return null;
-    }
-
-    public Troca buscarTrocaPorId(int id){
-        if (id <= 0){
-            return null;
-        }
-
-        for (Troca troca: trocas){
-            if(troca.getId() == id){
-                return troca;
-            }
-        }
-
-        return null;
-    }
-
-    public boolean salvarSolicitacao(SolicitacaoTroca solicitacao){
-        if (solicitacao == null || buscarSolicitacaoPorId(solicitacao.getId()) != null){
+    public boolean salvarSolicitacao(SolicitacaoTroca solicitacao) {
+        if (solicitacao == null) {
             return false;
         }
 
-        for (SolicitacaoTroca s : solicitacoes){
-            if (s.getSolicitante().getId() == solicitacao.getSolicitante().getId() && s.getDestinatario().getId() == solicitacao.getDestinatario().getId() && s.getHabilidadeOferecida().equals(solicitacao.getHabilidadeOferecida()) && s.getHabilidadeDesejada().equals(solicitacao.getHabilidadeDesejada()) && !s.getStatus().equalsIgnoreCase("RECUSADA")){
+        String sql = "INSERT INTO solicitacao_troca "
+                   + "(solicitante_id, destinatario_id, habilidade_oferecida_id, habilidade_desejada_id, status) "
+                   + "VALUES (?, ?, ?, ?, ?)";
+
+        try (Connection conn = Conexao.conectar()) {
+            if (conn == null) {
                 return false;
             }
-        }
+            try (PreparedStatement stmt = conn.prepareStatement(sql, Statement.RETURN_GENERATED_KEYS)) {
+                stmt.setInt(1, solicitacao.getSolicitante().getId());
+                stmt.setInt(2, solicitacao.getDestinatario().getId());
+                stmt.setInt(3, solicitacao.getHabilidadeOferecida().getId());
+                stmt.setInt(4, solicitacao.getHabilidadeDesejada().getId());
+                stmt.setString(5, solicitacao.getStatus());
 
-        solicitacoes.add(solicitacao);
-        return true;
+                int linhas = stmt.executeUpdate();
+                if (linhas > 0) {
+                    try (ResultSet rs = stmt.getGeneratedKeys()) {
+                        if (rs.next()) {
+                            solicitacao.definirId(rs.getInt(1));
+                        }
+                    }
+                    return true;
+                }
+            }
+        } catch (SQLException e) {
+            System.out.println("Erro ao salvar solicitação de troca: " + e.getMessage());
+        }
+        return false;
     }
 
-    public boolean salvarTroca(Troca troca){
-        if (troca == null || buscarTrocaPorId(troca.getId()) != null){
-            return false;
+    public SolicitacaoTroca buscarSolicitacaoPorId(int id) {
+        if (id <= 0) {
+            return null;
         }
 
-        for (Troca t : trocas){
-            if (t.getSolicitacao().getId() == troca.getSolicitacao().getId()){
-                return false;
+        String sql = "SELECT id, solicitante_id, destinatario_id, habilidade_oferecida_id, habilidade_desejada_id, status "
+                   + "FROM solicitacao_troca WHERE id = ?";
+
+        try (Connection conn = Conexao.conectar()) {
+            if (conn == null) {
+                return null;
             }
+            try (PreparedStatement stmt = conn.prepareStatement(sql)) {
+                stmt.setInt(1, id);
+                try (ResultSet rs = stmt.executeQuery()) {
+                    if (rs.next()) {
+                        return mapearSolicitacao(rs);
+                    }
+                }
+            }
+        } catch (SQLException | SolicitacaoInvalidaException e) {
+            System.out.println("Erro ao buscar solicitação por ID: " + e.getMessage());
         }
-
-        trocas.add(troca);
-        return true;
+        return null;
     }
 
     public List<SolicitacaoTroca> listarSolicitacoes() {
-        List<SolicitacaoTroca> copia = new ArrayList<>(solicitacoes);
-        return copia;
+        List<SolicitacaoTroca> lista = new ArrayList<>();
+        String sql = "SELECT id, solicitante_id, destinatario_id, habilidade_oferecida_id, habilidade_desejada_id, status "
+                   + "FROM solicitacao_troca ORDER BY id ASC";
+
+        try (Connection conn = Conexao.conectar()) {
+            if (conn == null) {
+                return lista;
+            }
+            try (PreparedStatement stmt = conn.prepareStatement(sql);
+                 ResultSet rs = stmt.executeQuery()) {
+                while (rs.next()) {
+                    SolicitacaoTroca s = mapearSolicitacao(rs);
+                    if (s != null) {
+                        lista.add(s);
+                    }
+                }
+            }
+        } catch (SQLException | SolicitacaoInvalidaException e) {
+            System.out.println("Erro ao listar solicitações: " + e.getMessage());
+        }
+        return lista;
+    }
+
+    public boolean atualizarSolicitacao(SolicitacaoTroca solicitacao) {
+        if (solicitacao == null || solicitacao.getId() <= 0) {
+            return false;
+        }
+
+        String sql = "UPDATE solicitacao_troca SET status = ? WHERE id = ?";
+
+        try (Connection conn = Conexao.conectar()) {
+            if (conn == null) {
+                return false;
+            }
+            try (PreparedStatement stmt = conn.prepareStatement(sql)) {
+                stmt.setString(1, solicitacao.getStatus());
+                stmt.setInt(2, solicitacao.getId());
+                return stmt.executeUpdate() > 0;
+            }
+        } catch (SQLException e) {
+            System.out.println("Erro ao atualizar solicitação: " + e.getMessage());
+        }
+        return false;
+    }
+
+    public boolean salvarTroca(Troca troca) {
+        if (troca == null) {
+            return false;
+        }
+
+        String sql = "INSERT INTO troca (solicitacao_id, status) VALUES (?, ?)";
+
+        try (Connection conn = Conexao.conectar()) {
+            if (conn == null) {
+                return false;
+            }
+            try (PreparedStatement stmt = conn.prepareStatement(sql, Statement.RETURN_GENERATED_KEYS)) {
+                stmt.setInt(1, troca.getSolicitacao().getId());
+                stmt.setString(2, troca.getStatus());
+
+                int linhas = stmt.executeUpdate();
+                if (linhas > 0) {
+                    try (ResultSet rs = stmt.getGeneratedKeys()) {
+                        if (rs.next()) {
+                            troca.definirId(rs.getInt(1));
+                        }
+                    }
+                    return true;
+                }
+            }
+        } catch (SQLException e) {
+            System.out.println("Erro ao salvar troca: " + e.getMessage());
+        }
+        return false;
+    }
+
+    public Troca buscarTrocaPorId(int id) {
+        if (id <= 0) {
+            return null;
+        }
+
+        String sql = "SELECT id, solicitacao_id, status FROM troca WHERE id = ?";
+
+        try (Connection conn = Conexao.conectar()) {
+            if (conn == null) {
+                return null;
+            }
+            try (PreparedStatement stmt = conn.prepareStatement(sql)) {
+                stmt.setInt(1, id);
+                try (ResultSet rs = stmt.executeQuery()) {
+                    if (rs.next()) {
+                        return mapearTroca(rs);
+                    }
+                }
+            }
+        } catch (SQLException | TrocaInvalidaException e) {
+            System.out.println("Erro ao buscar troca por ID: " + e.getMessage());
+        }
+        return null;
     }
 
     public List<Troca> listarTrocas() {
-        List<Troca> copia = new ArrayList<>(trocas);
-        return copia;
-    }
+        List<Troca> lista = new ArrayList<>();
+        String sql = "SELECT id, solicitacao_id, status FROM troca ORDER BY id ASC";
 
-    public boolean removerSolicitacaoPorId(int id){
-        if (id <= 0){
-            return false;
-        }
-
-        Iterator<SolicitacaoTroca> iterator = solicitacoes.iterator();
-
-        while(iterator.hasNext()){
-            SolicitacaoTroca solicitacao = iterator.next();
-
-            if(solicitacao.getId() == id){
-                iterator.remove();
-                return true;
+        try (Connection conn = Conexao.conectar()) {
+            if (conn == null) {
+                return lista;
             }
-        }
-
-        return false;
-    }
-
-    public boolean removerTrocaPorId(int id){
-        if (id <= 0){
-            return false;
-        }
-
-        Iterator<Troca> iterator = trocas.iterator();
-
-        while(iterator.hasNext()){
-            Troca troca = iterator.next();
-
-            if(troca.getId() == id){
-                iterator.remove();
-                return true;
-            }
-        }
-
-        return false;
-    }
-
-    public boolean atualizarSolicitacao(SolicitacaoTroca solicitacao){
-        if (solicitacao == null){
-            return false;
-        }
-
-        for (int i = 0; i < solicitacoes.size(); i++){
-            SolicitacaoTroca solicitacaoExistente = solicitacoes.get(i);
-
-            if (solicitacaoExistente.getId() == solicitacao.getId()){
-
-                if (solicitacaoExistente.getSolicitante().getId() != solicitacao.getSolicitante().getId() || solicitacaoExistente.getDestinatario().getId() != solicitacao.getDestinatario().getId()){
-                    return false;
+            try (PreparedStatement stmt = conn.prepareStatement(sql);
+                 ResultSet rs = stmt.executeQuery()) {
+                while (rs.next()) {
+                    Troca t = mapearTroca(rs);
+                    if (t != null) {
+                        lista.add(t);
+                    }
                 }
-
-                solicitacoes.set(i, solicitacao);
-                return true;
             }
+        } catch (SQLException | TrocaInvalidaException e) {
+            System.out.println("Erro ao listar trocas: " + e.getMessage());
         }
-
-        return false;
+        return lista;
     }
 
-    public boolean atualizarTroca(Troca troca){
-        if (troca == null){
+    public List<Troca> listarTrocasPorUsuario(int usuarioId) {
+        List<Troca> lista = new ArrayList<>();
+        if (usuarioId <= 0) {
+            return lista;
+        }
+
+        String sql = "SELECT t.id, t.solicitacao_id, t.status "
+                   + "FROM troca t "
+                   + "INNER JOIN solicitacao_troca s ON t.solicitacao_id = s.id "
+                   + "WHERE s.solicitante_id = ? OR s.destinatario_id = ? "
+                   + "ORDER BY t.id ASC";
+
+        try (Connection conn = Conexao.conectar()) {
+            if (conn == null) {
+                return lista;
+            }
+            try (PreparedStatement stmt = conn.prepareStatement(sql)) {
+                stmt.setInt(1, usuarioId);
+                stmt.setInt(2, usuarioId);
+                try (ResultSet rs = stmt.executeQuery()) {
+                    while (rs.next()) {
+                        Troca t = mapearTroca(rs);
+                        if (t != null) {
+                            lista.add(t);
+                        }
+                    }
+                }
+            }
+        } catch (SQLException | TrocaInvalidaException e) {
+            System.out.println("Erro ao listar trocas por usuário: " + e.getMessage());
+        }
+        return lista;
+    } 
+
+    public boolean atualizarTroca(Troca troca) {
+        if (troca == null || troca.getId() <= 0) {
             return false;
         }
 
-        for (int i = 0; i < trocas.size(); i++){
-            Troca trocaExistente = trocas.get(i);
+        String sql = "UPDATE troca SET status = ? WHERE id = ?";
 
-            if (trocaExistente.getId() == troca.getId()){
-
-                if (trocaExistente.getSolicitacao().getId() != troca.getSolicitacao().getId()){
-                    return false;
-                }
-
-                trocas.set(i, troca);
-                return true;
+        try (Connection conn = Conexao.conectar()) {
+            if (conn == null) {
+                return false;
             }
+            try (PreparedStatement stmt = conn.prepareStatement(sql)) {
+                stmt.setString(1, troca.getStatus());
+                stmt.setInt(2, troca.getId());
+                return stmt.executeUpdate() > 0;
+            }
+        } catch (SQLException e) {
+            System.out.println("Erro ao atualizar troca: " + e.getMessage());
         }
-
         return false;
     }
 
-    public List<Troca> listarTrocasPorUsuario(int idUsuario){
-        List<Troca> resultado = new ArrayList<>();
-        if(idUsuario <= 0){
-            return resultado;
+    private SolicitacaoTroca mapearSolicitacao(ResultSet rs) throws SQLException, SolicitacaoInvalidaException {
+        Usuario solicitante = usuarioRepository.buscarPorId(rs.getInt("solicitante_id"));
+        Usuario destinatario = usuarioRepository.buscarPorId(rs.getInt("destinatario_id"));
+        Habilidade habOferecida = habilidadeRepository.buscarPorId(rs.getInt("habilidade_oferecida_id"));
+        Habilidade habDesejada = habilidadeRepository.buscarPorId(rs.getInt("habilidade_desejada_id"));
+
+        if (solicitante == null || destinatario == null || habOferecida == null || habDesejada == null) {
+            return null;
         }
-        for (Troca troca: trocas){
-            if (troca.getSolicitacao().getSolicitante().getId() == idUsuario || troca.getSolicitacao().getDestinatario().getId() == idUsuario){
-                resultado.add(troca);
-            }
+
+        return new SolicitacaoTroca(
+                rs.getInt("id"),
+                solicitante,
+                destinatario,
+                habOferecida,
+                habDesejada,
+                rs.getString("status")
+        );
+    }
+
+    private Troca mapearTroca(ResultSet rs) throws SQLException, TrocaInvalidaException {
+        SolicitacaoTroca solicitacao = buscarSolicitacaoPorId(rs.getInt("solicitacao_id"));
+        if (solicitacao == null) {
+            return null;
         }
-        return resultado;
+        return new Troca(rs.getInt("id"), solicitacao, rs.getString("status"));
     }
 }

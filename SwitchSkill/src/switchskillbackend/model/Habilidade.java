@@ -36,6 +36,12 @@ public class Habilidade {
         return id;
     }
 
+    public void definirId(int id) {
+        if (id > 0 && this.id <= 0) {
+            this.id = id;
+        }
+    } 
+
     public String getNome() {
         return nome;
     }

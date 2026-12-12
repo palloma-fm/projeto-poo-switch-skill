@@ -21,11 +21,23 @@ public abstract class Notificacao {
         this.destinatario = destinatario;
         this.dataEnvio = LocalDateTime.now();
         this.lida = false;
-        
+    }
+
+    // Construtor usado pelo repositório ao carregar registros do banco de dados
+    public Notificacao(int id, Usuario destinatario, LocalDateTime dataEnvio, boolean lida) throws NotificacaoInvalidaException {
+        this(id, destinatario);
+        this.dataEnvio = (dataEnvio != null) ? dataEnvio : LocalDateTime.now();
+        this.lida = lida;
     }
 
     public int getId() {
         return id;
+    }
+
+    public void definirId(int id) {
+        if (id > 0 && this.id <= 0) {
+            this.id = id;
+        }
     }
 
     public Usuario getDestinatario() {

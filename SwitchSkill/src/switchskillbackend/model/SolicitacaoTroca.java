@@ -59,8 +59,31 @@ public class SolicitacaoTroca {
         this.status = "PENDENTE";
     }
 
+    // Construtor usado pelo repositório ao carregar registros do banco de dados
+    public SolicitacaoTroca(int id, Usuario solicitante, Usuario destinatario,
+                            Habilidade habilidadeOferecida, Habilidade habilidadeDesejada,
+                            String status) throws SolicitacaoInvalidaException {
+        if (id <= 0 || solicitante == null || destinatario == null
+                || habilidadeOferecida == null || habilidadeDesejada == null
+                || status == null || status.isBlank()) {
+            throw new SolicitacaoInvalidaException("Dados inválidos ao carregar solicitação!");
+        }
+        this.id = id;
+        this.solicitante = solicitante;
+        this.destinatario = destinatario;
+        this.habilidadeOferecida = habilidadeOferecida;
+        this.habilidadeDesejada = habilidadeDesejada;
+        this.status = status.trim().toUpperCase();
+    }
+
     public int getId() {
         return id;
+    }
+
+    public void definirId(int id) {
+        if (id > 0 && this.id <= 0) {
+            this.id = id;
+        }
     }
 
     public Usuario getSolicitante() {

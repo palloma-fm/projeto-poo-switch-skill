@@ -1,15 +1,20 @@
 package switchskillbackend.model;
 
+import java.time.LocalDateTime;
 import switchskillbackend.exception.NotificacaoInvalidaException;
 
-public class NotificacaoMensagem extends Notificacao{
+public class NotificacaoMensagem extends Notificacao {
 
-    public NotificacaoMensagem(int id, Usuario destinatario) throws NotificacaoInvalidaException{
+    public NotificacaoMensagem(int id, Usuario destinatario) throws NotificacaoInvalidaException {
         super(id, destinatario);
     }
-    @Override
-    public String gerarMensagem(){
-        return "Você recebeu uma Mensagem!";
+
+    public NotificacaoMensagem(int id, Usuario destinatario, LocalDateTime dataEnvio, boolean lida) throws NotificacaoInvalidaException {
+        super(id, destinatario, dataEnvio, lida);
     }
 
+    @Override
+    public String gerarMensagem() {
+        return "Você recebeu uma Mensagem!";
+    }
 }

@@ -54,6 +54,12 @@ public class Avaliacao {
         return id;
     }
 
+    public void definirId(int id) {
+        if (id > 0 && this.id <= 0) {
+            this.id = id;
+        }
+    }
+
     public Usuario getAvaliador() {
         return avaliador;
     }

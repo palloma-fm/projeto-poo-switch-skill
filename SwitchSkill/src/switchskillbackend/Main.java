@@ -1,6 +1,8 @@
 package switchskillbackend;
 
 import java.sql.Connection;
+import java.sql.SQLException;
+import java.sql.Statement;
 import java.util.List;
 import switchskillbackend.exception.*;
 import switchskillbackend.model.*;
@@ -34,7 +36,12 @@ public class Main {
 
             if (conexao != null) {
                 System.out.println("Banco conectado com sucesso!");
+                conexao.close();
             }
+
+            // Limpa registros anteriores para permitir rodar os testes várias vezes
+            limparBancoParaTestes();
+
             // 3. Cadastrando usuários
             Usuario ana = new Usuario(
                     "Ana", "ana@email.com", "123456",
@@ -51,7 +58,7 @@ public class Main {
 
             System.out.println("=== USUÁRIOS ===");
             for (Usuario usuario : usuarioService.listarUsuarios()) {
-                System.out.println(usuario.getNome());
+                System.out.println(usuario.getNome() + " (ID: " + usuario.getId() + ")");
             }
 
             // 4. Login
@@ -77,6 +84,10 @@ public class Main {
             carlos.adicionarHabilidadeOferecida(design);
             carlos.adicionarHabilidadeDesejada(programacao);
 
+            // Persiste os vínculos na tabela usuario_habilidade
+            usuarioRepository.atualizar(ana);
+            usuarioRepository.atualizar(carlos);
+
             System.out.println("\n=== HABILIDADES ===");
             System.out.println("Ana oferece: " + programacao.getNome());
             System.out.println("Ana deseja: " + design.getNome());
@@ -99,16 +110,16 @@ public class Main {
                     1, ana, carlos, programacao, design
             );
             trocaService.enviarSolicitacao(solicitacao);
-            System.out.println("Solicitação enviada!");
+            System.out.println("Solicitação enviada! (ID: " + solicitacao.getId() + ")");
 
-            trocaService.responderSolicitacao(1, carlos.getId(), "ACEITA");
+            trocaService.responderSolicitacao(solicitacao.getId(), carlos.getId(), "ACEITA");
             System.out.println("Solicitação aceita!");
 
             // 9. Criando e concluindo troca
-            Troca troca = trocaService.criarTroca(1, 1);
-            System.out.println("Troca criada!");
+            Troca troca = trocaService.criarTroca(1, solicitacao.getId());
+            System.out.println("Troca criada! (ID: " + troca.getId() + ")");
 
-            trocaService.atualizarStatusTroca(1, "CONCLUIDA");
+            trocaService.atualizarStatusTroca(troca.getId(), "CONCLUIDA");
             System.out.println("Troca concluída!");
 
             // 10. Histórico
@@ -157,8 +168,9 @@ public class Main {
                 System.out.println(m.getConteudo());
             }
 
-            mensagemService.marcarComoLida(1);
-            System.out.println("Mensagem lida: " + mensagem.isLida());
+            mensagemService.marcarComoLida(mensagem.getId());
+            Mensagem mensagemAtualizada = mensagemRepository.buscarPorId(mensagem.getId());
+            System.out.println("Mensagem lida: " + (mensagemAtualizada != null && mensagemAtualizada.isLida()));
 
             // 13. Notificações
             System.out.println("\n=== NOTIFICAÇÕES ===");
@@ -184,15 +196,17 @@ public class Main {
                 System.out.println(n.gerarMensagem());
             }
 
-            notificacaoService.marcarComoLida(1);
-            System.out.println("Notificação lida: " + notificacaoMensagem.isLida());
+            notificacaoService.marcarComoLida(notificacaoMensagem.getId());
+            Notificacao notifAtualizada = notificacaoRepository.buscarPorId(notificacaoMensagem.getId());
+            System.out.println("Notificação lida: " + (notifAtualizada != null && notifAtualizada.isLida()));
 
-            // 14. Testes de situações inválidas
+    // 14. Testes de situações inválidas
             testarUsuariosInvalidos(usuarioService);
 
             System.out.println("\n=== TODOS OS TESTES FINALIZADOS ===");
 
-        } catch (UsuarioInvalidoException
+        } catch (SQLException
+                | UsuarioInvalidoException
                 | HabilidadeInvalidaException
                 | SolicitacaoInvalidaException
                 | TrocaInvalidaException
@@ -204,6 +218,34 @@ public class Main {
             e.printStackTrace();
         }
     }
+
+    private static void limparBancoParaTestes() {
+        String[] comandos = {
+            "SET FOREIGN_KEY_CHECKS = 0",
+            "TRUNCATE TABLE notificacao",
+            "TRUNCATE TABLE mensagem",
+            "TRUNCATE TABLE avaliacao",
+            "TRUNCATE TABLE troca",
+            "TRUNCATE TABLE solicitacao_troca",
+            "TRUNCATE TABLE usuario_habilidade",
+            "TRUNCATE TABLE habilidade",
+            "TRUNCATE TABLE usuario",
+            "SET FOREIGN_KEY_CHECKS = 1"
+        };
+
+        try (Connection conn = Conexao.conectar()) {
+            if (conn == null) {
+                return;
+            }
+            try (Statement stmt = conn.createStatement()) {
+                for (String sql : comandos) {
+                    stmt.executeUpdate(sql);
+                }
+            }
+        } catch (SQLException e) {
+            System.out.println("Erro ao limpar banco para testes: " + e.getMessage());
+        }
+    } 
 
     // Testa situações inválidas relacionadas aos usuários
     public static void testarUsuariosInvalidos(UsuarioService usuarioService) {
