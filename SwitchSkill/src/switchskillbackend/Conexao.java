@@ -10,7 +10,7 @@ public class Conexao {
 
     private static final String USUARIO = "root";
 
-    private static final String SENHA = "sua_senha_aqui";
+    private static final String SENHA = "suasenha";
 
     public static Connection conectar() {
 

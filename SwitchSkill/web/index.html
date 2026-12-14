@@ -1,0 +1,655 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SwitchSkill — Rede Social de Troca de Saberes</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+    <link rel="stylesheet" href="/style.css">
+    <script>
+        (function () {
+            if (localStorage.getItem('switchskill_theme') === 'dark') {
+                document.documentElement.setAttribute('data-theme', 'dark');
+            }
+        })();
+    </script>
+</head>
+<body>
+
+    <!-- CONTAINER DE TOASTS FLUTUANTES -->
+    <div id="toast-container" class="toast-container" aria-live="polite"></div>
+
+    <!-- ===================================================================== -->
+    <!-- TELA DE ENTRADA (AUTH SOCIAL)                                         -->
+    <!-- ===================================================================== -->
+    <section id="auth-view" class="auth-shell">
+        <div class="auth-hero">
+            <div class="auth-brand-row">
+                <div class="brand-lockup">
+                    <div class="brand-badge">
+                        <i class="fa-solid fa-arrows-rotate"></i>
+                    </div>
+                    <div>
+                        <span class="brand-name">SwitchSkill</span>
+                        <span class="brand-sub">Comunidade de Saberes</span>
+                    </div>
+                </div>
+                <button type="button" class="chip-action theme-toggle" data-theme-toggle aria-label="Alternar modo escuro">
+                    <i class="fa-solid fa-moon"></i>
+                    <span>Modo escuro</span>
+                </button>
+            </div>
+
+            <div class="hero-copy">
+                <span class="hero-pill">
+                    <i class="fa-solid fa-sparkles"></i> Aprendizado colaborativo em rede
+                </span>
+                <h1>Ensine o que você domina. Aprenda o que sempre quis.</h1>
+                <p>
+                    Uma rede viva onde pessoas se conectam por compatibilidade real de habilidades,
+                    combinam mentorias mútuas, conversam em tempo real e constroem reputação pela comunidade.
+                </p>
+            </div>
+
+            <div class="hero-preview-grid">
+                <div class="preview-card">
+                    <div class="preview-head">
+                        <span class="mini-avatar av-blue">LA</span>
+                        <div>
+                            <strong>Lucas Almeida</strong>
+                            <small><i class="fa-solid fa-star star-gold"></i> 5.0 · Match mútuo</small>
+                        </div>
+                    </div>
+                    <div class="preview-pills">
+                        <span class="tag-pill teach"><i class="fa-solid fa-chalkboard-user"></i> Ensina Java</span>
+                        <span class="tag-pill learn"><i class="fa-solid fa-graduation-cap"></i> Quer Inglês</span>
+                    </div>
+                </div>
+                <div class="preview-card">
+                    <div class="preview-head">
+                        <span class="mini-avatar av-indigo">MC</span>
+                        <div>
+                            <strong>Mariana Costa</strong>
+                            <small><i class="fa-solid fa-star star-gold"></i> 4.5 · Designer UX</small>
+                        </div>
+                    </div>
+                    <div class="preview-pills">
+                        <span class="tag-pill teach"><i class="fa-solid fa-palette"></i> Ensina Design UI/UX</span>
+                        <span class="tag-pill learn"><i class="fa-solid fa-graduation-cap"></i> Quer Java</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="auth-card-wrap">
+            <div class="auth-card">
+                <div class="segmented-tabs" role="tablist">
+                    <button type="button" class="tab-btn active" data-auth-tab="login" role="tab" aria-selected="true">
+                        <i class="fa-solid fa-right-to-bracket"></i> Entrar
+                    </button>
+                    <button type="button" class="tab-btn" data-auth-tab="cadastro" role="tab" aria-selected="false">
+                        <i class="fa-solid fa-user-plus"></i> Criar conta
+                    </button>
+                </div>
+
+                <div id="auth-alert" class="inline-alert hidden" role="alert"></div>
+
+                <!-- Login -->
+                <form id="form-login" class="stack-form">
+                    <div class="field">
+                        <label for="login-email">E-mail</label>
+                        <div class="input-icon">
+                            <i class="fa-regular fa-envelope"></i>
+                            <input id="login-email" type="email" placeholder="seu@email.com" required autocomplete="email">
+                        </div>
+                    </div>
+                    <div class="field">
+                        <label for="login-senha">Senha</label>
+                        <div class="input-icon">
+                            <i class="fa-solid fa-lock"></i>
+                            <input id="login-senha" type="password" placeholder="Sua senha" required autocomplete="current-password">
+                        </div>
+                    </div>
+                    <button type="submit" class="btn btn-primary btn-full btn-lg">
+                        Entrar na comunidade <i class="fa-solid fa-arrow-right"></i>
+                    </button>
+                </form>
+
+                <!-- Cadastro -->
+                <form id="form-cadastro" class="stack-form hidden">
+                    <div class="field">
+                        <label for="cad-nome">Nome completo</label>
+                        <div class="input-icon">
+                            <i class="fa-regular fa-user"></i>
+                            <input id="cad-nome" type="text" placeholder="Como quer aparecer no feed" required>
+                        </div>
+                    </div>
+                    <div class="field">
+                        <label for="cad-email">E-mail</label>
+                        <div class="input-icon">
+                            <i class="fa-regular fa-envelope"></i>
+                            <input id="cad-email" type="email" placeholder="seu@email.com" required>
+                        </div>
+                    </div>
+                    <div class="field">
+                        <label for="cad-senha">Senha</label>
+                        <div class="input-icon">
+                            <i class="fa-solid fa-lock"></i>
+                            <input id="cad-senha" type="password" placeholder="Crie uma senha" required>
+                        </div>
+                    </div>
+                    <div class="field">
+                        <label for="cad-descricao">Mini bio</label>
+                        <textarea id="cad-descricao" rows="3" placeholder="Conte o que você gosta de ensinar e o que procura aprender"></textarea>
+                    </div>
+                    <button type="submit" class="btn btn-primary btn-full btn-lg">
+                        Criar meu perfil <i class="fa-solid fa-sparkles"></i>
+                    </button>
+                </form>
+            </div>
+        </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- REDE SOCIAL EM 3 COLUNAS (PÓS-LOGIN)                                  -->
+    <!-- ===================================================================== -->
+    <div id="app-view" class="social-shell hidden">
+
+        <!-- COLUNA ESQUERDA: NAVEGAÇÃO & PERFIL -->
+        <aside class="left-rail">
+            <div class="rail-top">
+                <div class="brand-lockup compact">
+                    <div class="brand-badge">
+                        <i class="fa-solid fa-arrows-rotate"></i>
+                    </div>
+                    <span class="brand-name">SwitchSkill</span>
+                </div>
+
+                <div class="profile-mini-card" id="sidebar-profile-trigger" title="Ir para Perfil e Habilidades">
+                    <div class="avatar-wrap">
+                        <div class="avatar-circle" id="sidebar-avatar">U</div>
+                        <span class="online-dot" title="Online"></span>
+                    </div>
+                    <div class="profile-mini-meta">
+                        <strong id="sidebar-nome">Usuário</strong>
+                        <span id="sidebar-email" class="muted-xs">email@exemplo.com</span>
+                        <div class="rep-inline">
+                            <i class="fa-solid fa-star star-gold"></i>
+                            <span id="sidebar-reputacao">0.0</span>
+                            <span class="muted-xs" id="sidebar-av-count">(0 av.)</span>
+                        </div>
+                    </div>
+                </div>
+
+                <button type="button" id="btn-nova-solicitacao-global" class="btn btn-primary btn-full">
+                    <i class="fa-solid fa-paper-plane"></i> Propor nova troca
+                </button>
+
+                <nav class="side-nav" aria-label="Navegação principal">
+                    <button type="button" class="nav-item active" data-section="explorar">
+                        <i class="fa-solid fa-compass"></i>
+                        <span>Feed &amp; Match</span>
+                    </button>
+                    <button type="button" class="nav-item" data-section="trocas">
+                        <i class="fa-solid fa-arrow-right-arrow-left"></i>
+                        <span>Solicitações e Trocas</span>
+                        <span class="nav-badge hidden" id="badge-solicitacoes">0</span>
+                    </button>
+                    <button type="button" class="nav-item" data-section="mensagens">
+                        <i class="fa-solid fa-comments"></i>
+                        <span>Mensagens</span>
+                        <span class="nav-badge hidden" id="badge-mensagens">0</span>
+                    </button>
+                    <button type="button" class="nav-item" data-section="habilidades">
+                        <i class="fa-solid fa-sliders"></i>
+                        <span>Perfil e Habilidades</span>
+                    </button>
+                    <button type="button" class="nav-item" data-section="notificacoes">
+                        <i class="fa-solid fa-bell"></i>
+                        <span>Atividade &amp; Reputação</span>
+                        <span class="nav-badge hidden" id="badge-notificacoes">0</span>
+                    </button>
+                </nav>
+            </div>
+
+            <div class="rail-bottom">
+                <button type="button" id="btn-refresh-all" class="btn btn-soft btn-full btn-sm">
+                    <i class="fa-solid fa-rotate"></i> Sincronizar feed
+                </button>
+                <button type="button" id="btn-logout" class="btn btn-ghost btn-full btn-sm">
+                    <i class="fa-solid fa-arrow-right-from-bracket"></i> Sair da conta
+                </button>
+            </div>
+        </aside>
+
+        <!-- COLUNA CENTRAL: FEED & WORKSPACE -->
+        <main class="center-feed">
+            <header class="feed-topbar">
+                <div>
+                    <span class="topbar-kicker" id="page-kicker">Descoberta da comunidade</span>
+                    <h1 id="page-title">Feed &amp; Match</h1>
+                </div>
+                <div class="topbar-actions">
+                    <button type="button" class="chip-action" onclick="mudarSecao('notificacoes')">
+                        <i class="fa-regular fa-bell"></i>
+                        <span id="topbar-notif-text">0 alertas</span>
+                    </button>
+                    <button type="button" class="chip-action" onclick="mudarSecao('mensagens')">
+                        <i class="fa-regular fa-comment-dots"></i>
+                        <span id="topbar-msg-text">0 não lidas</span>
+                    </button>
+                    <button type="button" class="chip-action theme-toggle" data-theme-toggle aria-label="Alternar modo escuro">
+                        <i class="fa-solid fa-moon"></i>
+                        <span>Modo escuro</span>
+                    </button>
+                </div>
+            </header>
+
+            <!-- SEÇÃO 1: FEED & EXPLORAR -->
+            <section id="sec-explorar" class="view-section">
+                <!-- Barra de Busca e Filtros Rápidos -->
+                <div class="card search-bar-card">
+                    <div class="search-controls">
+                        <div class="search-input-wrap">
+                            <i class="fa-solid fa-magnifying-glass"></i>
+                            <input id="input-filtro-texto" type="text" placeholder="Buscar pessoas, habilidades ou bio na hora...">
+                        </div>
+                        <form id="form-busca-habilidade" class="backend-skill-search">
+                            <select id="select-busca-habilidade" aria-label="Filtrar por habilidade cadastrada"></select>
+                            <button type="submit" class="btn btn-primary btn-sm">
+                                <i class="fa-solid fa-filter"></i> Pesquisar
+                            </button>
+                            <button type="button" id="btn-limpar-busca" class="btn btn-soft btn-sm hidden">Limpar</button>
+                        </form>
+                    </div>
+                    <div id="pills-categorias" class="category-pills"></div>
+                </div>
+
+                <!-- Resultado da Pesquisa Direta por Habilidade (quando ativa) -->
+                <div id="painel-busca-ativa" class="feed-block hidden">
+                    <div class="block-header">
+                        <h2><i class="fa-solid fa-bullseye text-blue"></i> Pessoas que ensinam <span id="busca-habilidade-nome"></span></h2>
+                        <span class="pill-count" id="count-busca">0</span>
+                    </div>
+                    <div id="lista-busca-resultados" class="people-grid"></div>
+                </div>
+
+                <!-- Feed de Matches Mútuos -->
+                <div class="feed-block">
+                    <div class="block-header">
+                        <div>
+                            <h2><i class="fa-solid fa-wand-magic-sparkles text-indigo"></i> Matches perfeitos para você</h2>
+                            <p class="muted-sm">Conexões com troca recíproca: oferecem o que você procura e querem aprender o que você ensina.</p>
+                        </div>
+                        <span class="pill-count indigo" id="count-recomendacoes">0</span>
+                    </div>
+                    <div id="lista-recomendacoes" class="people-grid"></div>
+                </div>
+
+                <!-- Feed Geral da Comunidade -->
+                <div class="feed-block">
+                    <div class="block-header">
+                        <div>
+                            <h2><i class="fa-solid fa-users text-blue"></i> Explorar comunidade</h2>
+                            <p class="muted-sm">Todos os membros ativos disponíveis para trocar conhecimento ou conversar.</p>
+                        </div>
+                        <span class="pill-count" id="count-comunidade">0</span>
+                    </div>
+                    <div id="lista-comunidade" class="people-grid"></div>
+                </div>
+            </section>
+
+            <!-- SEÇÃO 2: SOLICITAÇÕES E TROCAS (COM ABAS ORGANIZADAS) -->
+            <section id="sec-trocas" class="view-section hidden">
+                <div class="card">
+                    <div class="tabs-bar" role="tablist">
+                        <button type="button" class="subtab-btn active" data-troca-tab="recebidas">
+                            <i class="fa-solid fa-inbox"></i> Recebidas <span class="tab-pill" id="tab-count-recebidas">0</span>
+                        </button>
+                        <button type="button" class="subtab-btn" data-troca-tab="enviadas">
+                            <i class="fa-solid fa-paper-plane"></i> Enviadas <span class="tab-pill" id="tab-count-enviadas">0</span>
+                        </button>
+                        <button type="button" class="subtab-btn" data-troca-tab="andamento">
+                            <i class="fa-solid fa-hourglass-half"></i> Em andamento <span class="tab-pill" id="tab-count-andamento">0</span>
+                        </button>
+                        <button type="button" class="subtab-btn" data-troca-tab="historico">
+                            <i class="fa-solid fa-clock-rotate-left"></i> Histórico &amp; Avaliações <span class="tab-pill" id="tab-count-historico">0</span>
+                        </button>
+                    </div>
+
+                    <div id="troca-pane-recebidas" class="troca-pane">
+                        <div id="lista-sol-recebidas" class="stack-cards"></div>
+                    </div>
+                    <div id="troca-pane-enviadas" class="troca-pane hidden">
+                        <div id="lista-sol-enviadas" class="stack-cards"></div>
+                    </div>
+                    <div id="troca-pane-andamento" class="troca-pane hidden">
+                        <div id="lista-trocas-andamento" class="stack-cards"></div>
+                    </div>
+                    <div id="troca-pane-historico" class="troca-pane hidden">
+                        <div id="lista-trocas-historico" class="stack-cards"></div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- SEÇÃO 3: MENSAGENS (CHAT EM 2 COLUNAS) -->
+            <section id="sec-mensagens" class="view-section hidden">
+                <div class="card chat-shell">
+                    <aside class="chat-contacts">
+                        <div class="chat-contacts-head">
+                            <h3><i class="fa-solid fa-comments"></i> Conversas</h3>
+                            <span class="pill-count indigo" id="resumo-nao-lidas">0</span>
+                        </div>
+                        <div id="lista-contatos-chat" class="contact-list"></div>
+                    </aside>
+
+                    <div class="chat-main">
+                        <div class="chat-thread-head">
+                            <div class="chat-peer-info">
+                                <div class="avatar-circle sm" id="chat-parceiro-avatar">?</div>
+                                <div>
+                                    <strong id="chat-parceiro-nome">Selecione uma conversa</strong>
+                                    <p class="muted-xs" id="chat-parceiro-sub">Escolha alguém na lista à esquerda para conversar.</p>
+                                </div>
+                            </div>
+                            <button type="button" id="btn-marcar-todas-lidas" class="btn btn-soft btn-sm hidden">
+                                <i class="fa-solid fa-check-double"></i> Marcar como lidas
+                            </button>
+                        </div>
+
+                        <div id="chat-mensagens" class="chat-messages">
+                            <div class="empty-box">
+                                <i class="fa-regular fa-comments"></i>
+                                <p>Nenhuma conversa selecionada ainda.</p>
+                            </div>
+                        </div>
+
+                        <form id="form-enviar-mensagem" class="chat-compose">
+                            <input id="input-mensagem" type="text" placeholder="Digite sua mensagem e pressione Enter..." disabled required>
+                            <button type="submit" id="btn-enviar-msg" class="btn btn-primary" disabled>
+                                <i class="fa-solid fa-paper-plane"></i> Enviar
+                            </button>
+                        </form>
+                    </div>
+                </div>
+            </section>
+
+            <!-- SEÇÃO 4: PERFIL E HABILIDADES -->
+            <section id="sec-habilidades" class="view-section hidden">
+                <div class="grid-2-col">
+                    <div class="stack-col">
+                        <div class="card">
+                            <div class="card-head">
+                                <h2><i class="fa-solid fa-id-card text-blue"></i> Editar meu perfil</h2>
+                                <p class="muted-sm">Atualize seus dados públicos exibidos nos cards da comunidade.</p>
+                            </div>
+                            <form id="form-perfil" class="stack-form">
+                                <div class="grid-2">
+                                    <div class="field">
+                                        <label for="perfil-nome">Nome</label>
+                                        <input id="perfil-nome" type="text" required>
+                                    </div>
+                                    <div class="field">
+                                        <label for="perfil-email">E-mail</label>
+                                        <input id="perfil-email" type="email" required>
+                                    </div>
+                                </div>
+                                <div class="field">
+                                    <label for="perfil-descricao">Bio / Apresentação</label>
+                                    <textarea id="perfil-descricao" rows="3"></textarea>
+                                </div>
+                                <div class="actions-end">
+                                    <button type="submit" class="btn btn-primary">
+                                        <i class="fa-solid fa-check"></i> Salvar alterações
+                                    </button>
+                                </div>
+                            </form>
+                        </div>
+
+                        <div class="card">
+                            <div class="card-head">
+                                <h2><i class="fa-solid fa-link text-indigo"></i> Vincular competências</h2>
+                                <p class="muted-sm">Defina o que você ensina e o que quer aprender para gerar novos matches.</p>
+                            </div>
+                            <form id="form-vincular-habilidade" class="inline-link-form">
+                                <select id="select-vincular-habilidade" required></select>
+                                <select id="select-vincular-tipo" required>
+                                    <option value="OFERECE">Eu ensino</option>
+                                    <option value="DESEJA_APRENDER">Quero aprender</option>
+                                </select>
+                                <button type="submit" class="btn btn-primary">
+                                    <i class="fa-solid fa-plus"></i> Vincular
+                                </button>
+                            </form>
+
+                            <div class="skill-buckets">
+                                <div class="skill-bucket teach">
+                                    <h3><i class="fa-solid fa-chalkboard-user"></i> Habilidades que ensino</h3>
+                                    <div id="minhas-oferecidas" class="pills-wrap"></div>
+                                </div>
+                                <div class="skill-bucket learn">
+                                    <h3><i class="fa-solid fa-graduation-cap"></i> Quero aprender</h3>
+                                    <div id="minhas-desejadas" class="pills-wrap"></div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="stack-col">
+                        <div class="card">
+                            <div class="card-head">
+                                <h2><i class="fa-solid fa-circle-plus text-green"></i> Criar nova habilidade</h2>
+                                <p class="muted-sm">Adicione uma habilidade inédita ao catálogo da plataforma.</p>
+                            </div>
+                            <form id="form-nova-habilidade" class="stack-form">
+                                <div class="field">
+                                    <label for="hab-nome">Nome da habilidade</label>
+                                    <input id="hab-nome" type="text" placeholder="Ex.: Python, Edição de Vídeo, Violão" required>
+                                </div>
+                                <div class="grid-2">
+                                    <div class="field">
+                                        <label for="hab-categoria">Categoria</label>
+                                        <input id="hab-categoria" type="text" placeholder="Ex.: Programação, Arte, Idiomas" required>
+                                    </div>
+                                    <div class="field">
+                                        <label for="hab-nivel">Nível</label>
+                                        <select id="hab-nivel" required>
+                                            <option value="Básico">Básico</option>
+                                            <option value="Intermediário" selected>Intermediário</option>
+                                            <option value="Avançado">Avançado</option>
+                                        </select>
+                                    </div>
+                                </div>
+                                <div class="field">
+                                    <label for="hab-auto-vinculo">Vincular ao meu perfil ao criar</label>
+                                    <select id="hab-auto-vinculo">
+                                        <option value="">Apenas adicionar ao catálogo</option>
+                                        <option value="OFERECE">Adicionar e marcar que eu ensino</option>
+                                        <option value="DESEJA_APRENDER">Adicionar e marcar que quero aprender</option>
+                                    </select>
+                                </div>
+                                <button type="submit" class="btn btn-primary">
+                                    <i class="fa-solid fa-plus"></i> Cadastrar habilidade
+                                </button>
+                            </form>
+                        </div>
+
+                        <div class="card">
+                            <div class="block-header">
+                                <h2><i class="fa-solid fa-book-open text-blue"></i> Catálogo geral</h2>
+                                <span class="pill-count" id="count-habilidades">0</span>
+                            </div>
+                            <div id="lista-catalogo-habilidades" class="catalog-list"></div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- SEÇÃO 5: ATIVIDADE, NOTIFICAÇÕES & REPUTAÇÃO -->
+            <section id="sec-notificacoes" class="view-section hidden">
+                <div class="grid-2-col">
+                    <div class="card">
+                        <div class="block-header">
+                            <div>
+                                <h2><i class="fa-solid fa-bell text-indigo"></i> Central de notificações</h2>
+                                <p class="muted-sm">Eventos recentes de trocas, mensagens e avaliações.</p>
+                            </div>
+                            <span class="pill-count indigo" id="count-notificacoes">0</span>
+                        </div>
+                        <div id="lista-notificacoes" class="stack-cards"></div>
+                    </div>
+
+                    <div class="card">
+                        <div class="card-head">
+                            <h2><i class="fa-solid fa-award text-gold"></i> Minha reputação</h2>
+                            <p class="muted-sm">Média calculada a partir das avaliações recebidas após trocas concluídas.</p>
+                        </div>
+                        <div class="reputation-banner">
+                            <div class="rep-big" id="rep-nota-grande">0.0</div>
+                            <div>
+                                <div id="rep-estrelas-visuais" class="stars-row"></div>
+                                <strong id="rep-total-label">0 avaliações recebidas</strong>
+                            </div>
+                        </div>
+                        <div id="lista-minhas-avaliacoes" class="stack-cards top-gap"></div>
+                    </div>
+                </div>
+            </section>
+        </main>
+
+        <!-- COLUNA DIREITA: CONTEXTO RÁPIDO -->
+        <aside class="right-rail">
+            <div class="context-card">
+                <div class="context-head">
+                    <h3><i class="fa-solid fa-bolt text-indigo"></i> Sugestões rápidas</h3>
+                    <button type="button" class="link-btn" onclick="mudarSecao('explorar')">Ver todos</button>
+                </div>
+                <div id="right-matches" class="context-list"></div>
+            </div>
+
+            <div class="context-card">
+                <div class="context-head">
+                    <h3><i class="fa-solid fa-clock text-blue"></i> Pendentes para você</h3>
+                    <button type="button" class="link-btn" onclick="mudarSecao('trocas')">Gerenciar</button>
+                </div>
+                <div id="right-pendentes" class="context-list"></div>
+            </div>
+
+            <div class="context-card">
+                <div class="context-head">
+                    <h3><i class="fa-solid fa-layer-group text-green"></i> Suas habilidades</h3>
+                    <button type="button" class="link-btn" onclick="mudarSecao('habilidades')">Editar</button>
+                </div>
+                <div id="right-skills-summary" class="skills-summary-box"></div>
+            </div>
+        </aside>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- MODAL: PROPOR TROCA                                                   -->
+    <!-- ===================================================================== -->
+    <div id="modal-solicitacao" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="modal-sol-titulo">
+        <div class="modal-card">
+            <div class="modal-head">
+                <div>
+                    <h2 id="modal-sol-titulo"><i class="fa-solid fa-paper-plane text-blue"></i> Propor troca de saber</h2>
+                    <p class="muted-xs">Escolha quem vai receber e o par de habilidades da troca.</p>
+                </div>
+                <button type="button" class="icon-close" data-close-modal="modal-solicitacao" aria-label="Fechar">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+            <div id="modal-sol-alert" class="inline-alert hidden" role="alert"></div>
+            <form id="form-nova-solicitacao" class="stack-form">
+                <div class="field">
+                    <label for="sol-destinatario">Parceiro</label>
+                    <select id="sol-destinatario" required></select>
+                </div>
+                <div class="field">
+                    <label for="sol-hab-oferecida">O que você oferece ensinar</label>
+                    <select id="sol-hab-oferecida" required></select>
+                </div>
+                <div class="field">
+                    <label for="sol-hab-desejada">O que você quer aprender</label>
+                    <select id="sol-hab-desejada" required></select>
+                </div>
+                <div class="modal-tip">
+                    <i class="fa-solid fa-circle-info"></i>
+                    <span>A solicitação exige compatibilidade mútua entre as habilidades vinculadas aos dois perfis.</span>
+                </div>
+                <div class="modal-actions">
+                    <button type="button" class="btn btn-soft" data-close-modal="modal-solicitacao">Cancelar</button>
+                    <button type="submit" class="btn btn-primary">
+                        <i class="fa-solid fa-paper-plane"></i> Enviar proposta
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- MODAL: AVALIAR TROCA COM ESTRELAS                                     -->
+    <!-- ===================================================================== -->
+    <div id="modal-avaliacao" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="modal-av-titulo">
+        <div class="modal-card">
+            <div class="modal-head">
+                <div>
+                    <h2 id="modal-av-titulo"><i class="fa-solid fa-star star-gold"></i> Avaliar experiência</h2>
+                    <p id="av-contexto" class="muted-xs"></p>
+                </div>
+                <button type="button" class="icon-close" data-close-modal="modal-avaliacao" aria-label="Fechar">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+            <div id="modal-av-alert" class="inline-alert hidden" role="alert"></div>
+            <form id="form-nova-avaliacao" class="stack-form">
+                <input type="hidden" id="av-troca-id">
+                <input type="hidden" id="av-avaliado-id">
+                <div class="field">
+                    <label>Sua nota (1 a 5 estrelas)</label>
+                    <div class="star-picker-row">
+                        <div id="star-picker" class="star-picker" role="radiogroup" aria-label="Selecionar nota em estrelas">
+                            <button type="button" class="star-btn active" data-star="1" aria-label="1 estrela"><i class="fa-solid fa-star"></i></button>
+                            <button type="button" class="star-btn active" data-star="2" aria-label="2 estrelas"><i class="fa-solid fa-star"></i></button>
+                            <button type="button" class="star-btn active" data-star="3" aria-label="3 estrelas"><i class="fa-solid fa-star"></i></button>
+                            <button type="button" class="star-btn active" data-star="4" aria-label="4 estrelas"><i class="fa-solid fa-star"></i></button>
+                            <button type="button" class="star-btn active" data-star="5" aria-label="5 estrelas"><i class="fa-solid fa-star"></i></button>
+                        </div>
+                        <input id="av-nota" type="number" min="1" max="5" step="0.5" value="5" class="nota-mini-input" required>
+                    </div>
+                </div>
+                <div class="field">
+                    <label for="av-comentario">Comentário</label>
+                    <textarea id="av-comentario" rows="3" placeholder="Como foi aprender ou ensinar com essa pessoa?" required></textarea>
+                </div>
+                <div class="modal-actions">
+                    <button type="button" class="btn btn-soft" data-close-modal="modal-avaliacao">Cancelar</button>
+                    <button type="submit" class="btn btn-primary">
+                        <i class="fa-solid fa-check"></i> Publicar avaliação
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- MODAL: PERFIL COMPLETO DO MEMBRO                                      -->
+    <!-- ===================================================================== -->
+    <div id="modal-parceiro" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="modal-parc-titulo">
+        <div class="modal-card modal-wide">
+            <div class="modal-head">
+                <h2 id="modal-parc-titulo">Perfil do membro</h2>
+                <button type="button" class="icon-close" data-close-modal="modal-parceiro" aria-label="Fechar">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+            <div id="modal-parc-conteudo"></div>
+        </div>
+    </div>
+
+    <script src="/app.js"></script>
+</body>
+</html>
